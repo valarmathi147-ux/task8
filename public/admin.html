@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Form</title>
+</head>
+<body>
+    <h2>Admin - Add User</h2>
+
+    <form id="userForm">
+        <input type="text" id="name" placeholder="Enter Name" required>
+        <br><br>
+
+        <input type="email" id="email" placeholder="Enter Email" required>
+        <br><br>
+
+        <input type="number" id="age" placeholder="Enter Age" required>
+        <br><br>
+
+        <button type="submit">Submit</button>
+    </form>
+
+    <h2>Submitted Details</h2>
+    <button onclick="fetchUsers()">Fetch Details</button>
+
+    <div id="output"></div>
+
+    <script>
+        const form = document.getElementById("userForm");
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const user = {
+                name: document.getElementById("name").value,
+                email: document.getElementById("email").value,
+                age: Number(document.getElementById("age").value)
+            };
+
+            try {
+                const response = await fetch("/createUser", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(user)
+                });
+
+                const result = await response.json();
+
+                alert(result.message);
+
+                if (result.success) {
+                    form.reset();
+                    fetchUsers();
+                }
+            } catch (error) {
+                alert("Error submitting form");
+                console.log(error);
+            }
+        });
+
+        async function fetchUsers() {
+            try {
+                const response = await fetch("/userDetails");
+                const result = await response.json();
+
+                const output = document.getElementById("output");
+                output.innerHTML = "";
+
+                result.data.forEach(user => {
+                    output.innerHTML += `
+                        <p>
+                            Name: ${user.name}<br>
+                            Email: ${user.email}<br>
+                            Age: ${user.age}
+                        </p>
+                            <hr>
+                    `;
+                });
+            } catch (error) {
+                console.log(error);
+            }
+        }
+    </script>
+</body>
+</html>
